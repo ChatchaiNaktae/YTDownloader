@@ -1,6 +1,9 @@
 import tkinter as tk
 from tkinter import messagebox, filedialog
 import customtkinter as ctk
+import updater
+# เลือก yt-dlp ตัวที่อัปเดตไว้ (ถ้ามี) ต้องทำก่อน import yt_dlp
+ENGINE_INFO = updater.activate()
 import yt_dlp
 import threading
 import requests
@@ -23,6 +26,21 @@ def resource_path(relative_path):
     except Exception:
         base_path = os.path.abspath(".")
     return os.path.join(base_path, relative_path)
+
+def base_ydl_opts():
+    """ตัวเลือกพื้นฐานที่ใช้ทุกครั้ง เพื่อลดปัญหา HTTP Error 403 จาก YouTube"""
+    return {
+        # YouTube ต้องใช้ JavaScript runtime แก้ challenge (n/sig) ไม่งั้นลิงก์วิดีโอจะโดน 403
+        # yt-dlp เปิดแค่ deno เป็นค่าเริ่มต้น จึงเปิด node ด้วย (ใช้ตัวไหนก็ได้ที่มีในเครื่อง)
+        'js_runtimes': {'deno': {}, 'node': {}},
+        # อนุญาตให้ดึงสคริปต์ solver จาก GitHub ถ้าไม่มี yt-dlp-ejs ติดตั้งอยู่
+        'remote_components': ['ejs:github'],
+        'retries': 10,
+        'fragment_retries': 10,
+        # โหลดเป็นท่อนเล็ก ๆ ช่วยลดการโดนตัด/403 กลางทางกับไฟล์ใหญ่
+        'http_chunk_size': 10 * 1024 * 1024,
+    }
+
 
 def progress_hook(d):
     """Callback function to update progress bar and percentage"""
@@ -58,7 +76,7 @@ def get_preview(*args):
             try:
                 title_label.configure(text="Fetching info... please wait.")
                 
-                with yt_dlp.YoutubeDL({'quiet': True}) as ydl:
+                with yt_dlp.YoutubeDL({**base_ydl_opts(), 'quiet': True}) as ydl:
                     info = ydl.extract_info(url, download=False)
                     title = info.get('title', 'No Title Found')
                     thumbnail_url = info.get('thumbnail')
@@ -122,6 +140,7 @@ def download_video():
 
     # ตั้งค่าเริ่มต้นของชื่อไฟล์
     ydl_opts = {
+        **base_ydl_opts(),
         'outtmpl': f'{save_path}/{custom_name if custom_name else "%(title)s"}.%(ext)s',
         'progress_hooks': [progress_hook],
         'ffmpeg_location': resource_path('.'),
@@ -156,8 +175,17 @@ def download_video():
             status_label.configure(text="Status: Downloading...", text_color="#3498db")
             download_btn.configure(state="disabled")
 
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                ydl.download([url])
+            try:
+                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                    ydl.download([url])
+            except yt_dlp.utils.DownloadError as e:
+                if '403' not in str(e):
+                    raise
+                # ลองใหม่อีกครั้งด้วย client อื่นของ YouTube (บางคลิปโดนบล็อกเฉพาะบาง client)
+                status_label.configure(text="Status: Got 403, retrying...", text_color="#f39c12")
+                retry_opts = {**ydl_opts, 'extractor_args': {'youtube': {'player_client': ['tv', 'web_safari', 'mweb']}}}
+                with yt_dlp.YoutubeDL(retry_opts) as ydl:
+                    ydl.download([url])
 
             status_label.configure(text="Status: Download Finished!", text_color="#2ecc71")
             messagebox.showinfo("Success", "Your file has been saved!")
@@ -179,6 +207,53 @@ def download_video():
     threading.Thread(target=run_dl, daemon=True).start()
 
 
+# --- yt-dlp Engine Updater ---
+RUNNING_VERSION = yt_dlp.version.__version__
+
+
+def engine_text():
+    source = "updated" if ENGINE_INFO['engine'] else "built-in"
+    return f"yt-dlp engine: {RUNNING_VERSION} ({source})"
+
+
+def ask_restart(version):
+    if messagebox.askyesno("Engine Updated",
+                           f"yt-dlp {version} is ready.\nRestart the app now to use it?"):
+        updater.restart_app()
+        root.destroy()
+
+
+def check_engine_update(auto=False):
+    """เช็คและโหลด yt-dlp ตัวใหม่ใน background (auto=True คือเช็คเองตอนเปิดแอป)"""
+    update_btn.configure(state="disabled")
+    engine_label.configure(text=engine_text() + "  ·  checking for updates...")
+
+    def done(status, version=None, error=None):
+        update_btn.configure(state="normal")
+        if error:
+            engine_label.configure(text=engine_text() + "  ·  update check failed")
+            if not auto:
+                messagebox.showerror("Update Error", f"Could not update yt-dlp:\n{error}")
+        elif status in ("installed", "ready"):
+            engine_label.configure(text=engine_text() + f"  ·  {version} ready, restart to apply")
+            update_btn.configure(text="Restart to Apply", command=lambda: ask_restart(version))
+            if not auto:
+                ask_restart(version)
+        else:
+            engine_label.configure(text=engine_text() + "  ·  up to date")
+            if not auto:
+                messagebox.showinfo("Update", f"yt-dlp is up to date ({RUNNING_VERSION}).")
+
+    def work():
+        try:
+            status, version = updater.check_and_install(RUNNING_VERSION, auto=auto)
+            root.after(0, done, status, version)
+        except Exception as e:
+            root.after(0, done, None, None, f"{type(e).__name__}: {e}")
+
+    threading.Thread(target=work, daemon=True).start()
+
+
 # --- GUI Construction (Modern Version) ---
 root = ctk.CTk()
 root.title("Universal Downloader Pro - By Chai")
@@ -195,7 +270,7 @@ root.geometry(f"{window_width}x{window_height}+{center_x}+{center_y}")
 
 # Main container to hold everything with padding
 main_frame = ctk.CTkFrame(root, fg_color="transparent")
-main_frame.pack(fill="both", expand=True, padx=30, pady=30)
+main_frame.pack(fill="both", expand=True, padx=30, pady=(30, 10))
 
 # URL Input Section
 ctk.CTkLabel(main_frame, text="Step 1: Paste Link (YouTube, Twitter, Pixiv, Instagram)", font=ctk.CTkFont(family="Arial", size=14, weight="bold")).pack(pady=(0, 5))
@@ -252,10 +327,29 @@ radio_thumb.pack(side="left", padx=15)
 download_btn = ctk.CTkButton(main_frame, text="START DOWNLOAD", command=download_video, 
                              font=ctk.CTkFont(family="Arial", size=16, weight="bold"), 
                              height=50, width=300, corner_radius=8)
-download_btn.pack(pady=30)
+download_btn.pack(pady=(20, 15))
 
 # Status Footer
 status_label = ctk.CTkLabel(main_frame, text="Status: Ready", font=ctk.CTkFont(family="Arial", size=12, slant="italic"))
 status_label.pack()
+
+# Engine Footer: แสดงเวอร์ชัน yt-dlp และปุ่มอัปเดต
+# วางไว้ที่ root ก่อน main_frame เพื่อให้มีที่ว่างเสมอ ไม่โดนเนื้อหาด้านบนดันตกขอบ
+engine_frame = ctk.CTkFrame(root, fg_color="transparent")
+engine_frame.pack(side="bottom", fill="x", padx=30, pady=(0, 15), before=main_frame)
+engine_label = ctk.CTkLabel(engine_frame, text=engine_text(), font=ctk.CTkFont(family="Arial", size=11), text_color="gray")
+engine_label.pack(side="left")
+update_btn = ctk.CTkButton(engine_frame, text="Update Engine", width=120, height=28,
+                           font=ctk.CTkFont(family="Arial", size=11),
+                           command=lambda: check_engine_update(auto=False))
+update_btn.pack(side="right")
+
+if ENGINE_INFO['error']:
+    messagebox.showwarning("Engine Error",
+                           "The updated yt-dlp could not load, so the built-in one is used instead.\n\n"
+                           + ENGINE_INFO['error'])
+
+# เช็คอัปเดตเองตอนเปิดแอป
+root.after(1500, check_engine_update, True)
 
 root.mainloop()
