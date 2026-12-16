@@ -31,3 +31,5 @@ ffprobe.exe
 # Log & SQLite database files (if any)
 *.log
 *.sqlite3
+# Bundled JavaScript engine (downloaded at build time)
+qjs.exe

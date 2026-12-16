@@ -8,16 +8,33 @@ Built with Python, [CustomTkinter](https://github.com/TomSchimansky/CustomTkinte
 
 ![Download page](docs/screenshots/download.png)
 
+## Download
+
+**Just want to use the app?** Go to the **[Releases page](https://github.com/ChatchaiNaktae/YTDownloader/releases/latest)** and download one of these:
+
+| File | Choose this if |
+| --- | --- |
+| `YTDownloader-<version>-Setup.exe` | You want it installed, with a Start menu shortcut and an uninstaller. No admin rights needed. **(Recommended)** |
+| `YTDownloader-<version>-portable.exe` | You don't want to install anything. Save it anywhere and double-click it. |
+
+Everything is included: you don't need Python, Node.js or FFmpeg.
+
+> **"Windows protected your PC"?** The app isn't code-signed, so Windows SmartScreen may warn you the first time. Click **More info**, then **Run anyway**.
+
+The rest of this page is for people who want to run or change the source code.
+
 ---
 
 ## Contents
 
+- [Download](#download)
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Quick start (run from source)](#quick-start-run-from-source)
 - [How to use the app](#how-to-use-the-app)
 - [Keeping downloads working](#keeping-downloads-working)
 - [Build the .exe yourself](#build-the-exe-yourself)
+- [Publishing a release (for the maintainer)](#publishing-a-release-for-the-maintainer)
 - [Troubleshooting](#troubleshooting)
 - [Where the app keeps its data](#where-the-app-keeps-its-data)
 - [Project structure](#project-structure)
@@ -58,7 +75,7 @@ Built with Python, [CustomTkinter](https://github.com/TomSchimansky/CustomTkinte
 | **Windows 10 or 11** | The app uses Windows fonts and Windows Explorer for "open folder". | |
 | **Python 3.10 or newer** | Runs the app. Tick **"Add python.exe to PATH"** in the installer. | [python.org/downloads](https://www.python.org/downloads/) |
 | **Git** | Downloads this repository. You can also use **Code → Download ZIP** on GitHub. | [git-scm.com](https://git-scm.com/download/win) |
-| **Node.js** (LTS) | YouTube makes downloaders solve a JavaScript puzzle before it sends the video. Without Node.js many YouTube downloads fail with **HTTP Error 403**. | [nodejs.org](https://nodejs.org/) |
+| **Node.js** (LTS) | YouTube makes downloaders solve a JavaScript puzzle before it sends the video. Without a JavaScript engine many YouTube downloads fail with **HTTP Error 403**. Instead of Node.js you can also use QuickJS, see [step 5](#5-add-ffmpeg-and-optionally-quickjs). | [nodejs.org](https://nodejs.org/) |
 | **FFmpeg** (`ffmpeg.exe` and `ffprobe.exe`) | Joins the video and audio together and converts audio to MP3. | [gyan.dev FFmpeg builds](https://www.gyan.dev/ffmpeg/builds/) |
 
 ### 2. Get the code
@@ -89,7 +106,7 @@ py -m pip install "yt-dlp[default]" customtkinter Pillow requests
 
 `yt-dlp[default]` also installs `yt-dlp-ejs`, the JavaScript challenge solver YouTube needs. Plain `yt-dlp` does not include it.
 
-### 5. Add FFmpeg
+### 5. Add FFmpeg (and optionally QuickJS)
 
 FFmpeg is not stored in this repository (the files are too big), so you need to add it yourself:
 
@@ -104,9 +121,12 @@ YTDownloader/
 ├── main.py
 ├── ffmpeg.exe     ← you add this
 ├── ffprobe.exe    ← you add this
+├── qjs.exe        ← optional, see below
 ├── icon.ico
 └── ...
 ```
+
+**Optional: QuickJS.** If you don't want to install Node.js, download `qjs-windows-x86_64.exe` from the [QuickJS-ng releases](https://github.com/quickjs-ng/quickjs/releases), rename it to **`qjs.exe`** and put it next to `main.py`. The app uses it automatically when Node.js isn't installed. Release builds already include it.
 
 ### 6. Run the app
 
@@ -185,9 +205,11 @@ Some details:
 
 ## Build the .exe yourself
 
-This makes a single `.exe` file you can run or share, with no Python needed on the other computer. Node.js still needs to be installed there for YouTube downloads.
+This makes a single `.exe` file you can run or share, with no Python needed on the other computer.
 
-1. Finish the [Quick start](#quick-start-run-from-source) first. `ffmpeg.exe` and `ffprobe.exe` must be in the project folder, because they are packed into the `.exe`.
+> Only need the app? Download it from [Releases](https://github.com/ChatchaiNaktae/YTDownloader/releases/latest) instead. Building is for when you changed the code.
+
+1. Finish the [Quick start](#quick-start-run-from-source) first. `ffmpeg.exe`, `ffprobe.exe` and `qjs.exe` must be in the project folder, because they are packed into the `.exe`.
 2. Install PyInstaller:
 
    ```powershell
@@ -197,8 +219,10 @@ This makes a single `.exe` file you can run or share, with no Python needed on t
 3. Build:
 
    ```powershell
-   py -m PyInstaller --noconfirm --onefile --windowed --name YTDownloader --icon icon.ico --add-data "icon.ico;." --add-data "ffmpeg.exe;." --add-data "ffprobe.exe;." --collect-data yt_dlp_ejs --copy-metadata yt-dlp main.py
+   py -m PyInstaller --noconfirm --onefile --windowed --name YTDownloader --icon icon.ico --add-data "icon.ico;." --add-data "ffmpeg.exe;." --add-data "ffprobe.exe;." --add-data "qjs.exe;." --collect-data yt_dlp_ejs --copy-metadata yt-dlp main.py
    ```
+
+   No `qjs.exe`? Remove `--add-data "qjs.exe;."` from the command. The `.exe` then needs Node.js installed on the computer that runs it.
 
 4. The app is created at **`dist\YTDownloader.exe`**.
 
@@ -207,7 +231,7 @@ What the build options do:
 | Option | Why |
 | --- | --- |
 | `--onefile --windowed` | One `.exe` file, with no black console window |
-| `--add-data "...;."` | Packs the icon, `ffmpeg.exe` and `ffprobe.exe` into the app |
+| `--add-data "...;."` | Packs the icon, `ffmpeg.exe`, `ffprobe.exe` and `qjs.exe` into the app |
 | `--collect-data yt_dlp_ejs` | Packs the YouTube JavaScript challenge solver |
 | `--copy-metadata yt-dlp` | Lets the engine updater know which yt-dlp version is built in |
 
@@ -215,12 +239,63 @@ What the build options do:
 
 ---
 
+## Publishing a release (for the maintainer)
+
+Releases are built automatically by GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)). You don't build anything on your own computer.
+
+1. Commit and push your changes to `main`.
+2. Create and push a version tag:
+
+   ```powershell
+   git tag v1.2.0
+   ```
+
+   ```powershell
+   git push origin v1.2.0
+   ```
+
+3. Open the **Actions** tab on GitHub to watch the build. It takes about 10 minutes.
+4. When it finishes, the new release appears on the **Releases** page with:
+   - `YTDownloader-1.2.0-Setup.exe` (installer, made with [Inno Setup](https://jrsoftware.org/isinfo.php) from [`installer/YTDownloader.iss`](installer/YTDownloader.iss))
+   - `YTDownloader-1.2.0-portable.exe`
+   - `SHA256SUMS.txt`
+
+What the workflow does:
+
+- Uses the version from the tag (for example `v1.2.0` → `1.2.0`) and shows it in the app's sidebar and Settings.
+- Installs the latest yt-dlp, downloads FFmpeg and QuickJS, and checks their SHA-256 checksums.
+- Builds both files, checks that the app starts, and writes the release notes.
+
+Tips:
+
+- A tag with a dash, such as `v1.2.0-beta.1`, is published as a **pre-release**.
+- To test a build without publishing anything, open **Actions → Build and Release → Run workflow**. The files are attached to that run under **Artifacts**.
+- If a build fails, fix the problem, then delete and re-push the tag:
+
+  ```powershell
+  git tag -d v1.2.0
+  ```
+
+  ```powershell
+  git push origin :refs/tags/v1.2.0
+  ```
+
+  ```powershell
+  git tag v1.2.0
+  ```
+
+  ```powershell
+  git push origin v1.2.0
+  ```
+
+---
+
 ## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| **`HTTP Error 403: Forbidden`** | 1) Install [Node.js](https://nodejs.org/) and restart the app. 2) Click **Settings → Update Engine**. 3) If it still fails, YouTube probably changed something very recently. Wait a day or two for a yt-dlp fix, then update again. |
-| **Error mentioning `ffmpeg` / `ffprobe`**, or MP3 conversion fails | `ffmpeg.exe` and `ffprobe.exe` are missing from the project folder. See [Add FFmpeg](#5-add-ffmpeg). |
+| **`HTTP Error 403: Forbidden`** | 1) If you run from source, install [Node.js](https://nodejs.org/) or add `qjs.exe` (see [step 5](#5-add-ffmpeg-and-optionally-quickjs)) and restart the app. 2) Click **Settings → Update Engine**. 3) If it still fails, YouTube probably changed something very recently. Wait a day or two for a yt-dlp fix, then update again. |
+| **Error mentioning `ffmpeg` / `ffprobe`**, or MP3 conversion fails | `ffmpeg.exe` and `ffprobe.exe` are missing from the project folder. See [Add FFmpeg](#5-add-ffmpeg-and-optionally-quickjs). |
 | **"Couldn't load a preview"** | The video may be private, age-restricted, members-only or region-locked, or the site isn't supported. You can still press Download to try. |
 | **`ModuleNotFoundError: No module named 'yt_dlp'`** (or `customtkinter`) | The libraries were installed into a different Python. Run step 4 again with the same `py` command you use to start the app. |
 | **The quality you chose isn't in the list** | That video isn't available in that resolution. The list only shows what the video really has. |
@@ -251,7 +326,8 @@ YTDownloader/
 ├── updater.py            # Checks PyPI and installs newer yt-dlp versions
 ├── core/
 │   ├── downloader.py     # Talks to yt-dlp: preview info, downloads, the queue, HTTP 403 fixes
-│   └── storage.py        # Saves settings and history as JSON
+│   ├── storage.py        # Saves settings and history as JSON
+│   └── version.py        # App version (set from the tag when a release is built)
 ├── ui/
 │   ├── app.py            # Main window and sidebar
 │   ├── theme.py          # Colors, fonts and icons
@@ -259,6 +335,10 @@ YTDownloader/
 │   ├── queue_page.py
 │   ├── history_page.py
 │   └── settings_page.py
+├── installer/
+│   └── YTDownloader.iss  # Inno Setup script for the Setup.exe installer
+├── .github/workflows/
+│   └── release.yml       # Builds and publishes releases when a version tag is pushed
 ├── docs/screenshots/     # Images used in this README
 └── icon.ico
 ```

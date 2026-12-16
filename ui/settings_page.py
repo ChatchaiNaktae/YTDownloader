@@ -7,6 +7,7 @@ import customtkinter as ctk
 
 import updater
 from core import downloader
+from core.version import APP_VERSION
 from ui import theme
 
 FORMAT_NAMES = {'mp4': 'Video MP4', 'mp3': 'Audio MP3', 'thumbnail': 'Thumbnail'}
@@ -66,7 +67,7 @@ class SettingsPage(ctk.CTkScrollableFrame):
         box = self._section('About')
         about = ctk.CTkFrame(box, fg_color='transparent')
         about.pack(fill='x', padx=20, pady=18)
-        ctk.CTkLabel(about, text='Universal Downloader Pro - By Chai', font=theme.font(14, 'bold'),
+        ctk.CTkLabel(about, text=f'Universal Downloader Pro {APP_VERSION} - By Chai', font=theme.font(14, 'bold'),
                      anchor='w').pack(anchor='w')
         ctk.CTkLabel(about, text='Download video, audio and thumbnails from YouTube, X, Instagram, Pixiv and more.\n'
                                  'Powered by yt-dlp and FFmpeg.', font=theme.font(12), text_color=theme.MUTED,

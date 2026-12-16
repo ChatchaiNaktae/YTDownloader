@@ -9,6 +9,7 @@ import yt_dlp
 
 from core.downloader import JobQueue
 from core.storage import History, Settings, resource_path
+from core.version import APP_VERSION
 from ui import theme
 from ui.download_page import DownloadPage
 from ui.history_page import HistoryPage
@@ -60,7 +61,7 @@ class Sidebar(ctk.CTkFrame):
         footer.pack(side='bottom', fill='x', padx=20, pady=18)
         self.engine_label = ctk.CTkLabel(footer, text='', font=theme.font(11), text_color=theme.MUTED, anchor='w')
         self.engine_label.pack(anchor='w')
-        ctk.CTkLabel(footer, text='By Chai', font=theme.font(11), text_color=theme.MUTED, anchor='w').pack(anchor='w')
+        ctk.CTkLabel(footer, text=f'v{APP_VERSION}  ·  By Chai', font=theme.font(11), text_color=theme.MUTED, anchor='w').pack(anchor='w')
 
     def set_active(self, key):
         for k, btn in self.buttons.items():

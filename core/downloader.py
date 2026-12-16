@@ -30,12 +30,24 @@ def is_youtube(url):
     return 'youtube.com' in url or 'youtu.be' in url
 
 
+def js_runtimes():
+    """JavaScript engine ที่ yt-dlp ใช้แก้ challenge ของ YouTube
+
+    yt-dlp เลือกตัวที่เร็วที่สุดที่มีในเครื่องเอง (deno > node > quickjs)
+    QuickJS (qjs.exe) แนบมากับแอป เลยโหลด YouTube ได้แม้เครื่องไม่มี Node.js
+    """
+    runtimes = {'deno': {}, 'node': {}}
+    qjs = resource_path('qjs.exe')
+    if os.path.isfile(qjs):
+        runtimes['quickjs'] = {'path': qjs}
+    return runtimes
+
+
 def base_opts():
     """ตัวเลือกพื้นฐานที่ใช้ทุกครั้ง เพื่อลดปัญหา HTTP Error 403 จาก YouTube"""
     return {
         # YouTube ต้องใช้ JavaScript runtime แก้ challenge ไม่งั้นลิงก์วิดีโอจะโดน 403
-        # yt-dlp เปิดแค่ deno เป็นค่าเริ่มต้น จึงเปิด node ด้วย
-        'js_runtimes': {'deno': {}, 'node': {}},
+        'js_runtimes': js_runtimes(),
         # อนุญาตให้ดึงสคริปต์ solver จาก GitHub ถ้าตัวที่ติดมาใช้ไม่ได้
         'remote_components': ['ejs:github'],
         'retries': 10,
