@@ -269,7 +269,8 @@ What the workflow does:
 Tips:
 
 - A tag with a dash, such as `v1.2.0-beta.1`, is published as a **pre-release**.
-- To test a build without publishing anything, open **Actions → Build and Release → Run workflow**. The files are attached to that run under **Artifacts**.
+- **Every push to `main` runs a test build automatically.** Nothing is published: the Setup.exe and portable exe are attached to that run under **Artifacts** for 14 days, named like `YTDownloader-1.1.0-dev.12`. Pushes that only change `.md` files or `docs/` are skipped, and a newer push cancels an older test build that is still running.
+- You can also start a test build by hand: **Actions → Build and Release → Run workflow**.
 - If a build fails, fix the problem, then delete and re-push the tag:
 
   ```powershell
