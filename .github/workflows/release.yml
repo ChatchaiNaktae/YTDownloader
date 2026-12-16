@@ -40,7 +40,7 @@ jobs:
         shell: pwsh
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Work out the version
         env:
@@ -60,7 +60,7 @@ jobs:
           Write-Host "Building version $version"
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
@@ -74,13 +74,21 @@ jobs:
       - name: Download FFmpeg
         run: |
           $base = 'https://www.gyan.dev/ffmpeg/builds'
+          # Small text files are saved to disk first: gyan.dev sends some without a text
+          # content type, so Invoke-WebRequest would return raw bytes instead of a string
+          function Get-RemoteText($url) {
+            $tmp = New-TemporaryFile
+            Invoke-WebRequest $url -OutFile $tmp
+            (Get-Content $tmp -Raw).Trim()
+            Remove-Item $tmp
+          }
           Invoke-WebRequest "$base/ffmpeg-release-essentials.zip" -OutFile ffmpeg.zip
-          $expected = (Invoke-WebRequest "$base/ffmpeg-release-essentials.zip.sha256").Content.Trim().Split()[0]
+          $expected = (Get-RemoteText "$base/ffmpeg-release-essentials.zip.sha256").Split()[0]
           $actual = (Get-FileHash ffmpeg.zip -Algorithm SHA256).Hash
           if ($actual -ne $expected) { throw "FFmpeg checksum mismatch: $actual vs $expected" }
           Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-tmp
           Get-ChildItem ffmpeg-tmp -Recurse -Include ffmpeg.exe, ffprobe.exe | Copy-Item -Destination .
-          $ffver = (Invoke-WebRequest "$base/release-version").Content.Trim()
+          $ffver = Get-RemoteText "$base/release-version"
           "FFMPEG_VERSION=$ffver" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Remove-Item ffmpeg.zip, ffmpeg-tmp -Recurse -Force
           .\ffmpeg.exe -version | Select-Object -First 1
@@ -165,7 +173,7 @@ jobs:
 
       - name: Upload test build
         if: github.ref_type != 'tag'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: YTDownloader-${{ env.APP_VERSION }}
           path: release/
