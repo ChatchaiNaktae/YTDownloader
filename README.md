@@ -1,32 +1,274 @@
-# 🚀 Universal Downloader Pro
+# Universal Downloader Pro
 
-A modern, fast, and user-friendly desktop application for downloading videos, audio, and thumbnails from various platforms (YouTube, Twitter, Pixiv, Instagram). Built with Python, `customtkinter`, and `yt-dlp`.
+A Windows desktop app for downloading **videos (MP4)**, **audio (MP3)** and **thumbnails** from YouTube, X (Twitter), Instagram, Pixiv and [many other sites](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
 
-## ✨ Features
-- **Sleek UI:** Modern dark/light mode interface using `customtkinter`.
-- **Multi-Format Support:** Download Video (MP4), Audio (MP3), or just the Thumbnail.
-- **Live Preview:** Fetches and displays video titles and thumbnails before downloading.
-- **Progress Tracking:** Real-time progress bar and percentage indicator.
-- **Broad Compatibility:** Works with YouTube, Twitter/X, Instagram, and more.
+Paste a link, choose a format and quality, and press **Download**. The app also has a download queue, a history of finished downloads, and a built-in updater that keeps the download engine working when YouTube changes things.
 
-## 🛠️ Prerequisites
-To run this project or build it yourself, you will need:
-- **Python 3.x**
-- **FFmpeg:** Required for audio extraction (MP3) and merging high-quality video/audio. Ensure it is added to your system's PATH.
-- **Node.js:** Required for bypassing certain YouTube API script decoding.
+Built with Python, [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) and [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
-## 📦 Installation & Usage
+![Download page](docs/screenshots/download.png)
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/YOUR_GITHUB_USERNAME/Universal-YTDownloader.git](https://github.com/YOUR_GITHUB_USERNAME/Universal-YTDownloader.git)
-   cd Universal-YTDownloader
+---
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Quick start (run from source)](#quick-start-run-from-source)
+- [How to use the app](#how-to-use-the-app)
+- [Keeping downloads working](#keeping-downloads-working)
+- [Build the .exe yourself](#build-the-exe-yourself)
+- [Troubleshooting](#troubleshooting)
+- [Where the app keeps its data](#where-the-app-keeps-its-data)
+- [Project structure](#project-structure)
+- [Disclaimer](#disclaimer)
+
+---
+
+## Features
+
+- **Video, audio or thumbnail:** save as MP4, convert to MP3, or grab just the video's thumbnail (YouTube only).
+- **Pick the quality:** the quality menu lists the resolutions the video really has (for example 2160p, 1080p, 720p). MP3 can be 128, 192 or 320 kbps.
+- **Live preview:** see the thumbnail, title, channel and length before you download.
+- **Download queue:** add several links. They download one after another, each with its own progress bar, size, speed and time left. You can cancel or retry any of them.
+- **History:** every finished download is listed, with buttons to open the file or its folder.
+- **Remembers your choices:** save folder, format and quality are kept between sessions.
+- **Clipboard detection:** copy a link anywhere, switch back to the app, and it is filled in for you.
+- **Dark and light themes:** dark by default, with Light and System options.
+- **Engine updater:** checks for a newer yt-dlp when the app starts and installs it without rebuilding the app.
+
+## Screenshots
+
+| Queue | History |
+| --- | --- |
+| ![Queue page](docs/screenshots/queue.png) | ![History page](docs/screenshots/history.png) |
+
+| Settings | Light theme |
+| --- | --- |
+| ![Settings page](docs/screenshots/settings.png) | ![Light theme](docs/screenshots/download-light.png) |
+
+---
+
+## Quick start (run from source)
+
+### 1. What you need
+
+| Tool | Why it's needed | Get it |
+| --- | --- | --- |
+| **Windows 10 or 11** | The app uses Windows fonts and Windows Explorer for "open folder". | |
+| **Python 3.10 or newer** | Runs the app. Tick **"Add python.exe to PATH"** in the installer. | [python.org/downloads](https://www.python.org/downloads/) |
+| **Git** | Downloads this repository. You can also use **Code → Download ZIP** on GitHub. | [git-scm.com](https://git-scm.com/download/win) |
+| **Node.js** (LTS) | YouTube makes downloaders solve a JavaScript puzzle before it sends the video. Without Node.js many YouTube downloads fail with **HTTP Error 403**. | [nodejs.org](https://nodejs.org/) |
+| **FFmpeg** (`ffmpeg.exe` and `ffprobe.exe`) | Joins the video and audio together and converts audio to MP3. | [gyan.dev FFmpeg builds](https://www.gyan.dev/ffmpeg/builds/) |
+
+### 2. Get the code
+
+Open **PowerShell** and run:
+
+```powershell
+git clone https://github.com/ChatchaiNaktae/YTDownloader.git
+cd YTDownloader
+```
+
+### 3. (Optional) Create a virtual environment
+
+This keeps the project's libraries separate from the rest of your computer.
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then try again.
+
+### 4. Install the Python libraries
+
+```powershell
+py -m pip install "yt-dlp[default]" customtkinter Pillow requests
+```
+
+`yt-dlp[default]` also installs `yt-dlp-ejs`, the JavaScript challenge solver YouTube needs. Plain `yt-dlp` does not include it.
+
+### 5. Add FFmpeg
+
+FFmpeg is not stored in this repository (the files are too big), so you need to add it yourself:
+
+1. Download **ffmpeg-release-essentials.zip** from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/).
+2. Open the zip and go into its `bin` folder.
+3. Copy **`ffmpeg.exe`** and **`ffprobe.exe`** into the project folder, next to `main.py`.
+
+Your folder should look like this:
+
+```
+YTDownloader/
+├── main.py
+├── ffmpeg.exe     ← you add this
+├── ffprobe.exe    ← you add this
+├── icon.ico
+└── ...
+```
+
+### 6. Run the app
+
+```powershell
+py main.py
+```
+
+---
+
+## How to use the app
+
+### Download a video or song
+
+1. Copy a link from your browser, for example `https://www.youtube.com/watch?v=...`
+2. In the app, click **Paste**, or just switch back to the app: it fills in copied links by itself.
+3. Wait a moment for the preview (thumbnail, title and length).
+4. Choose a **Format**:
+   - **Video MP4:** video with sound.
+   - **Audio MP3:** sound only, for music.
+   - **Thumbnail:** the video's cover image (YouTube links only).
+5. Choose a **Quality**. **Best** picks the highest available.
+6. (Optional) Type a **File name**. Leave it empty to use the video's title.
+7. Check **Save to**, and click **Change** to pick another folder.
+8. Click:
+   - **Download** to start right away, or
+   - **Add to Queue** to keep adding more links first.
+
+### Queue page
+
+Shows everything you have started. For each item you see its progress, size, speed and time left.
+
+| Button | What it does |
+| --- | --- |
+| ✕ (while downloading) | Cancel the download and delete the half-finished file |
+| Open | Open the finished file |
+| Folder | Show the file in Windows Explorer |
+| Retry | Try a failed or cancelled download again |
+| Delete | Remove the item from the list (the file stays on disk) |
+| **Clear finished** | Remove all completed, failed and cancelled items from the list |
+
+### History page
+
+Lists your finished downloads, newest first (up to the last 200). If you moved or deleted a file, it says **File moved or deleted**. **Clear all** only clears the list. Your files are not deleted.
+
+### Settings page
+
+| Setting | What it changes |
+| --- | --- |
+| Theme | Dark, Light, or follow Windows (System) |
+| Save folder | Where downloads go |
+| Default format | Which format is selected when the app opens |
+| Video quality | The highest resolution to download. If a video doesn't have it, the next lower one is used. |
+| MP3 quality | Audio bitrate for MP3 downloads |
+| Detect copied links | Turn the automatic clipboard paste on or off |
+| Update Engine | Check for a newer yt-dlp right now |
+
+---
+
+## Keeping downloads working
+
+YouTube changes how it protects videos quite often. When that happens, downloads start to fail until [yt-dlp](https://github.com/yt-dlp/yt-dlp) releases a fix, which usually takes a few days.
+
+You don't need to rebuild the app to get those fixes:
+
+- **Automatic:** a few seconds after the app opens, it checks [PyPI](https://pypi.org/project/yt-dlp/) for a newer yt-dlp. If it finds one, it downloads it in the background and tells you to restart.
+- **Manual:** go to **Settings → Download engine → Update Engine**.
+- After an update, the sidebar shows something like `yt-dlp 2027.01.05 (updated)`.
+
+Some details:
+
+- Updates are saved in `%LOCALAPPDATA%\YTDownloader\engine`, not inside the app. Each download is checked against the SHA-256 checksum published on PyPI.
+- If an updated version fails to load, the app goes back to its built-in yt-dlp and skips that version in future automatic checks.
+- **Running from source?** You can also update with `py -m pip install -U "yt-dlp[default]"`.
+
+---
+
+## Build the .exe yourself
+
+This makes a single `.exe` file you can run or share, with no Python needed on the other computer. Node.js still needs to be installed there for YouTube downloads.
+
+1. Finish the [Quick start](#quick-start-run-from-source) first. `ffmpeg.exe` and `ffprobe.exe` must be in the project folder, because they are packed into the `.exe`.
+2. Install PyInstaller:
+
+   ```powershell
+   py -m pip install pyinstaller
    ```
-2. **Install the required libraries:**
-    ```bash
-    pip install yt-dlp customtkinter Pillow requests
-    ```
-3. **Run the application:**
-    ```bash
-    python main.py
-    ```
+
+3. Build:
+
+   ```powershell
+   py -m PyInstaller --noconfirm --onefile --windowed --name YTDownloader --icon icon.ico --add-data "icon.ico;." --add-data "ffmpeg.exe;." --add-data "ffprobe.exe;." --collect-data yt_dlp_ejs --copy-metadata yt-dlp main.py
+   ```
+
+4. The app is created at **`dist\YTDownloader.exe`**.
+
+What the build options do:
+
+| Option | Why |
+| --- | --- |
+| `--onefile --windowed` | One `.exe` file, with no black console window |
+| `--add-data "...;."` | Packs the icon, `ffmpeg.exe` and `ffprobe.exe` into the app |
+| `--collect-data yt_dlp_ejs` | Packs the YouTube JavaScript challenge solver |
+| `--copy-metadata yt-dlp` | Lets the engine updater know which yt-dlp version is built in |
+
+> The first launch of a one-file `.exe` takes a few seconds, because it unpacks itself to a temporary folder.
+
+---
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| **`HTTP Error 403: Forbidden`** | 1) Install [Node.js](https://nodejs.org/) and restart the app. 2) Click **Settings → Update Engine**. 3) If it still fails, YouTube probably changed something very recently. Wait a day or two for a yt-dlp fix, then update again. |
+| **Error mentioning `ffmpeg` / `ffprobe`**, or MP3 conversion fails | `ffmpeg.exe` and `ffprobe.exe` are missing from the project folder. See [Add FFmpeg](#5-add-ffmpeg). |
+| **"Couldn't load a preview"** | The video may be private, age-restricted, members-only or region-locked, or the site isn't supported. You can still press Download to try. |
+| **`ModuleNotFoundError: No module named 'yt_dlp'`** (or `customtkinter`) | The libraries were installed into a different Python. Run step 4 again with the same `py` command you use to start the app. |
+| **The quality you chose isn't in the list** | That video isn't available in that resolution. The list only shows what the video really has. |
+| **Thumbnail option shows an error** | Thumbnail-only download works with YouTube links only. |
+| **A download stays on "Waiting"** | The queue downloads one item at a time. It starts when the one before it finishes. |
+
+---
+
+## Where the app keeps its data
+
+Everything is stored in **`%LOCALAPPDATA%\YTDownloader`**. Paste that into the Explorer address bar to open it.
+
+| File / folder | Contents |
+| --- | --- |
+| `settings.json` | Theme, save folder, default format and quality |
+| `history.json` | Your download history |
+| `engine\` | Updated copies of yt-dlp |
+
+Delete this folder to reset the app to its defaults. Your downloaded files are not affected.
+
+---
+
+## Project structure
+
+```
+YTDownloader/
+├── main.py               # Starts the app (picks the yt-dlp version first)
+├── updater.py            # Checks PyPI and installs newer yt-dlp versions
+├── core/
+│   ├── downloader.py     # Talks to yt-dlp: preview info, downloads, the queue, HTTP 403 fixes
+│   └── storage.py        # Saves settings and history as JSON
+├── ui/
+│   ├── app.py            # Main window and sidebar
+│   ├── theme.py          # Colors, fonts and icons
+│   ├── download_page.py
+│   ├── queue_page.py
+│   ├── history_page.py
+│   └── settings_page.py
+├── docs/screenshots/     # Images used in this README
+└── icon.ico
+```
+
+---
+
+## Disclaimer
+
+This tool is for downloading content you have the right to download, such as your own uploads, public-domain or Creative Commons videos, or content the owner allows you to save. Respect copyright and each website's terms of service.
+
+---
+
+Made by **Chai** · Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [FFmpeg](https://ffmpeg.org/)
