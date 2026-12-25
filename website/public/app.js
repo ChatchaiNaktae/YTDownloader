@@ -21,6 +21,8 @@ document.getElementById('send').onsubmit = e => {
   if (!ok) return input.focus();
   input.value = text;
   // Use a hidden frame, so the tab itself never navigates and the pasted link stays on the page.
+  // Opera GX was seen closing tabs opened from a link, which have nothing to go back to.
+  if (history.length < 2) history.pushState(null, '');
   document.getElementById('launch')?.remove();
   const frame = document.createElement('iframe');
   frame.id = 'launch';
