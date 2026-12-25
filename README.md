@@ -51,6 +51,7 @@ The rest of this page is for people who want to run or change the source code.
 - **History:** every finished download is listed, with buttons to open the file or its folder.
 - **Remembers your choices:** save folder, format and quality are kept between sessions.
 - **Clipboard detection:** copy a link anywhere, switch back to the app, and it is filled in for you.
+- **Open from the website:** paste a link on [the app's website](https://downloader.madebychai.workers.dev) and it opens here, ready for you to choose a format. Needs the installer version. Nothing downloads until you press Download.
 - **Dark and light themes:** dark by default, with Light and System options.
 - **Engine updater:** checks for a newer yt-dlp when the app starts and installs it without rebuilding the app.
 
@@ -269,7 +270,7 @@ What the workflow does:
 Tips:
 
 - A tag with a dash, such as `v1.2.0-beta.1`, is published as a **pre-release**.
-- **Every push to `main` runs a test build automatically.** Nothing is published: the Setup.exe and portable exe are attached to that run under **Artifacts** for 14 days, named like `YTDownloader-1.1.0-dev.12`. Pushes that only change `.md` files or `docs/` are skipped, and a newer push cancels an older test build that is still running.
+- **Every push to `main` runs a test build automatically.** Nothing is published: the Setup.exe and portable exe are attached to that run under **Artifacts** for 14 days, named like `YTDownloader-1.1.0-dev.12`. Pushes that only change `.md` files, `docs/` or `website/` are skipped, and a newer push cancels an older test build that is still running.
 - You can also start a test build by hand: **Actions → Build and Release → Run workflow**.
 - If a build fails, fix the problem, then delete and re-push the tag:
 
@@ -328,6 +329,7 @@ YTDownloader/
 ├── core/
 │   ├── downloader.py     # Talks to yt-dlp: preview info, downloads, the queue, HTTP 403 fixes
 │   ├── storage.py        # Saves settings and history as JSON
+│   ├── weblink.py        # Receives links from the website (ytdownloader: links)
 │   └── version.py        # App version (set from the tag when a release is built)
 ├── ui/
 │   ├── app.py            # Main window and sidebar

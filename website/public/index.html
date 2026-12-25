@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th" data-l="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universal Downloader Pro</title>
+<meta name="description" content="แอป Windows ฟรีสำหรับดาวน์โหลดวิดีโอ เสียง และภาพปก โดย Chai. A free Windows app for downloading video, audio and thumbnails, made by Chai.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/anuphan-thai.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+{let l;try{l=localStorage.getItem('lang')}catch{}
+l=l||(navigator.language.startsWith('th')?'th':'en');
+document.documentElement.lang=document.documentElement.dataset.l=l}
+</script>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="brand" href="#top"><img src="favicon.svg" alt="" width="36" height="36">Universal Downloader Pro</a>
+  <a class="opt" href="#make"><span class="th" lang="th">เบื้องหลัง</span><span class="en" lang="en">How it's built</span></a>
+  <a class="opt" href="#get"><span class="th" lang="th">ดาวน์โหลด</span><span class="en" lang="en">Download</span></a>
+  <a class="opt" href="https://github.com/ChatchaiNaktae/YTDownloader">GitHub</a>
+  <button class="lang" id="lang" type="button"><span class="th" lang="en">English</span><span class="en" lang="th">ไทย</span></button>
+</div></header>
+
+<main id="top">
+<section class="in open">
+  <h1><span class="th" lang="th">ดาวน์โหลดวิดีโอและเสียงบน Windows</span><span class="en" lang="en">Download video and audio on Windows</span></h1>
+  <p><span class="th" lang="th">วางลิงก์จาก YouTube, X, Instagram, Pixiv หรือเว็บอื่นอีกมาก แล้วเลือกคุณภาพต่อในแอป</span><span class="en" lang="en">Paste a link from YouTube, X, Instagram, Pixiv or many other sites, then choose the quality in the app.</span></p>
+  <form class="send" id="send" novalidate>
+    <label class="hide" for="link"><span class="th" lang="th">ลิงก์ที่จะดาวน์โหลด</span><span class="en" lang="en">Link to download</span></label>
+    <input id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2000" placeholder="https://www.youtube.com/watch?v=…" aria-describedby="sent">
+    <button class="btn" type="submit"><span class="th" lang="th">เปิดในแอป</span><span class="en" lang="en">Open in the app</span></button>
+  </form>
+  <div class="sent" id="sent" role="status">
+    <p data-when="bad"><span class="th" lang="th">ลิงก์นี้ยังไม่ถูกต้อง ลองคัดลอกที่อยู่เว็บมาทั้งบรรทัด</span><span class="en" lang="en">That is not a full link. Copy the whole web address and try again.</span></p>
+    <p data-when="ok"><span class="th" lang="th">ถ้าเบราว์เซอร์ถาม ให้กดอนุญาตให้เปิดแอป ถ้าไม่มีอะไรเกิดขึ้น ให้ลงตัวติดตั้งรุ่นล่าสุดก่อน แล้วกดอีกครั้ง</span><span class="en" lang="en">If your browser asks, allow it to open the app. If nothing happens, install the latest version first, then press the button again.</span></p>
+  </div>
+  <a class="btn line" data-file="setup" href="https://github.com/ChatchaiNaktae/YTDownloader/releases/latest"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg><span class="th" lang="th">ดาวน์โหลดแอปฟรี</span><span class="en" lang="en">Get the free app</span></a>
+  <p class="meta"><span class="th" lang="th">สำหรับ Windows 10 และ 11</span><span class="en" lang="en">For Windows 10 and 11</span><span class="ver"></span></p>
+
+  <div class="app" id="app" lang="en" data-theme="dark" role="group" aria-label="Interactive demo of Universal Downloader Pro">
+    <aside>
+      <div class="id"><img src="favicon.svg" alt="" width="40" height="40"><span>Universal<small>Downloader Pro</small></span></div>
+      <button type="button" data-view="download" aria-current="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Download</button>
+      <button type="button" data-view="queue"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Queue</button>
+      <button type="button" data-view="history"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.5l3 1.8"/></svg>History</button>
+      <button type="button" data-view="settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg>Settings</button>
+      <span class="by">By Chai</span>
+    </aside>
+    <div class="view" id="view">
+      <h2>Download</h2><p class="sub">Paste a link from YouTube, X, Instagram, Pixiv and many more sites</p>
+      <img src="assets/bunny.jpg" alt="Big Buck Bunny" width="332" height="185">
+    </div>
+  </div>
+  <p class="cap"><span class="th" lang="th">ลองกดได้เลย นี่คือแบบจำลองของแอป จึงไม่ได้ดาวน์โหลดไฟล์จริง</span><span class="en" lang="en">Go ahead and click. This is a simulation of the app, so no file is downloaded.</span></p>
+</section>
+
+<section class="queue"><div class="in">
+  <div>
+    <h2><span class="th" lang="th">ใส่ไว้หลายลิงก์ แล้วไปทำอย่างอื่นต่อ</span><span class="en" lang="en">Line up the links, then do something else</span></h2>
+    <p><span class="th" lang="th">คิวดาวน์โหลดให้ทีละรายการ เห็นขนาด ความเร็ว และเวลาที่เหลือ จะยกเลิกหรือลองใหม่ทีละรายการก็ได้</span><span class="en" lang="en">The queue downloads one item at a time and shows its size, speed and time left. Cancel or retry any of them.</span></p>
+  </div>
+  <ul class="stack" lang="en" aria-label="Example queue">
+    <li class="job done"><img src="assets/bunny.jpg" alt="" width="332" height="185"><div><b>Big Buck Bunny 60fps 4K</b><small><em class="ok">Completed</em> MP3 · 192 kbps</small><div class="track"><i style="transform:scaleX(1)"></i></div></div></li>
+    <li class="job "><img src="assets/bunny.jpg" alt="" width="332" height="185"><div><b>Big Buck Bunny 60fps 4K</b><small><em class="">Downloading</em> MP4 · 1080p · 68.1 of 129.6 MB · 0:02 left</small><div class="track"><i style="transform:scaleX(0.53)"></i></div></div></li>
+    <li class="job "><img src="assets/bunny.jpg" alt="" width="332" height="185"><div><b>Big Buck Bunny 60fps 4K</b><small><em class="wait">Waiting</em> Thumbnail</small><div class="track"><i style="transform:scaleX(0)"></i></div></div></li>
+  </ul>
+</div></section>
+
+<section class="in pair">
+  <div>
+    <div class="art sky" lang="en" aria-hidden="true">
+      <div class="web"><span class="addr">youtube.com/watch?v=aqz-KE-bpKQ</span><img src="assets/bunny.jpg" alt="" width="332" height="185"></div>
+      <div class="mini"><div class="url"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700L12 17"/></svg><span>https://www.youtube.com/watch?v=aqz-KE-bpKQ</span></div><div class="toast"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>Link pasted from clipboard</div></div>
+    </div>
+    <h2><span class="th" lang="th">คัดลอกลิงก์ แล้วสลับกลับมาที่แอป</span><span class="en" lang="en">Copy a link and switch back</span></h2>
+    <p><span class="th" lang="th">แอปเห็นลิงก์ที่คุณเพิ่งคัดลอกและเติมให้เอง ถ้าไม่ชอบก็ปิดได้ในหน้า Settings</span><span class="en" lang="en">The app notices the link you just copied and fills it in. Prefer not to? Turn it off in Settings.</span></p>
+  </div>
+  <div>
+    <div class="art eng" lang="en" aria-hidden="true">
+      <div class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.500l2-2.500M20 20v-5h-5"/></svg><span>yt-dlp<small>Checking for a newer version</small></span></div>
+      <div class="box new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span>yt-dlp is ready<small>Restart to apply</small></span></div>
+    </div>
+    <h2><span class="th" lang="th">เว็บเปลี่ยน แอปก็ตามทัน</span><span class="en" lang="en">Sites change. The app catches up.</span></h2>
+    <p><span class="th" lang="th">ทุกครั้งที่เปิด แอปจะหา yt-dlp รุ่นใหม่และติดตั้งให้ โดยไม่ต้องโหลดแอปใหม่ทั้งตัว</span><span class="en" lang="en">Each time it starts, it looks for a newer yt-dlp and installs it, with no need to download the whole app again.</span></p>
+  </div>
+</section>
+
+<section class="in make" id="make">
+  <h2><span class="th" lang="th">เบื้องหลังการทำแอปนี้</span><span class="en" lang="en">How it's built</span></h2>
+  <p><span class="th" lang="th">เขียนด้วย Python และ CustomTkinter โดยใช้ yt-dlp เป็นตัวดาวน์โหลด งานส่วนใหญ่อยู่ที่การทำให้มันใช้ได้ต่อเนื่องบนเครื่องของคนอื่น</span><span class="en" lang="en">Written in Python with CustomTkinter, using yt-dlp to do the downloading. Most of the work went into keeping it running on other people's PCs.</span></p>
+  <div class="cols">
+    <ol>
+      <li><h3><span class="th" lang="th">YouTube ปฏิเสธการดาวน์โหลดด้วย 403</span><span class="en" lang="en">YouTube refuses downloads with a 403</span></h3>
+        <p><span class="th" lang="th">แอปแนบ QuickJS ไว้แก้โจทย์ JavaScript ของ YouTube ถ้ายังโดนปฏิเสธ จะลองใหม่ในฐานะไคลเอนต์แบบอื่นอีกรอบ</span><span class="en" lang="en">The app ships with QuickJS to solve YouTube's JavaScript challenge. If it is still refused, it tries once more as a different client.</span></p>
+        <a href="https://github.com/ChatchaiNaktae/YTDownloader/blob/main/core/downloader.py">core/downloader.py</a></li>
+      <li><h3><span class="th" lang="th">ตัวดาวน์โหลดที่ฝังในไฟล์ .exe เก่าลงทุกวัน</span><span class="en" lang="en">An engine frozen inside an .exe goes stale</span></h3>
+        <p><span class="th" lang="th">แอปโหลดรุ่นใหม่จาก PyPI ตรวจ SHA-256 แล้วเก็บแยกไว้ ถ้ารุ่นใหม่เปิดไม่ได้ จะกลับไปใช้รุ่นที่ติดมากับแอป</span><span class="en" lang="en">It fetches new versions from PyPI, checks their SHA-256 and keeps them separately. If one won't load, it returns to the built-in version.</span></p>
+        <a href="https://github.com/ChatchaiNaktae/YTDownloader/blob/main/updater.py">updater.py</a></li>
+      <li><h3><span class="th" lang="th">การออกรุ่นใหม่ต้องไม่พึ่งเครื่องของคนทำ</span><span class="en" lang="en">Releases shouldn't depend on one PC</span></h3>
+        <p><span class="th" lang="th">เมื่อติดแท็กเวอร์ชัน GitHub Actions จะสร้างตัวติดตั้งและแบบพกพา ลองเปิดแอปว่าทำงาน แล้วเผยแพร่พร้อม checksum</span><span class="en" lang="en">Tag a version and GitHub Actions builds the installer and portable app, checks that the app starts, and publishes both with checksums.</span></p>
+        <a href="https://github.com/ChatchaiNaktae/YTDownloader/blob/main/.github/workflows/release.yml">release.yml</a></li>
+    </ol>
+    <figure class="code"><figcaption><span class="th" lang="th">โค้ดส่วนที่ลองใหม่เมื่อเจอ 403</span><span class="en" lang="en">The retry after a 403</span></figcaption>
+<pre tabindex="0"><code><span class="k">try</span>:
+    self._download(opts)
+<span class="k">except</span> yt_dlp.utils.DownloadError <span class="k">as</span> e:
+    <span class="k">if</span> <span class="s">'403'</span> <span class="k">not in</span> str(e) <span class="k">or</span> job.cancel_event.is_set():
+        <span class="k">raise</span>
+    <span class="c"># ลองใหม่ด้วย client อื่นของ YouTube</span>
+    job.phase = <span class="s">'Got 403, retrying'</span>
+    job.progress = 0
+    self._push(force=<span class="k">True</span>)
+    opts[<span class="s">'extractor_args'</span>] = {<span class="s">'youtube'</span>: {
+        <span class="s">'player_client'</span>: [<span class="s">'tv'</span>, <span class="s">'web_safari'</span>, <span class="s">'mweb'</span>]}}
+    self._download(opts)</code></pre></figure>
+  </div>
+</section>
+
+<section class="in get" id="get">
+  <h2><span class="th" lang="th">เลือกแบบที่จะดาวน์โหลด</span><span class="en" lang="en">Choose your download</span></h2>
+  <ul>
+    <li><div><h3><span class="th" lang="th">ตัวติดตั้ง</span><span class="en" lang="en">Installer</span></h3><p><span class="th" lang="th">แนะนำแบบนี้ มีทางลัดใน Start menu และถอนการติดตั้งได้ ไม่ต้องใช้สิทธิ์ผู้ดูแล</span><span class="en" lang="en">Recommended. Adds a Start menu shortcut and an uninstaller. No admin rights needed.</span></p></div>
+      <a class="btn" data-file="setup" href="https://github.com/ChatchaiNaktae/YTDownloader/releases/latest"><span class="th" lang="th">ดาวน์โหลดตัวติดตั้ง</span><span class="en" lang="en">Download installer</span><span class="size"></span></a></li>
+    <li><div><h3><span class="th" lang="th">แบบพกพา</span><span class="en" lang="en">Portable</span></h3><p><span class="th" lang="th">ไฟล์เดียว ไม่ต้องติดตั้ง วางไว้ที่ไหนก็ดับเบิลคลิกเปิดได้ แต่ปุ่ม “เปิดในแอป” บนเว็บนี้ใช้ได้กับตัวติดตั้งเท่านั้น</span><span class="en" lang="en">One file, nothing to install. Save it anywhere and double-click it. The “Open in the app” button on this site needs the installer.</span></p></div>
+      <a class="btn line" data-file="portable" href="https://github.com/ChatchaiNaktae/YTDownloader/releases/latest"><span class="th" lang="th">ดาวน์โหลดแบบพกพา</span><span class="en" lang="en">Download portable</span><span class="size"></span></a></li>
+  </ul>
+  <div class="warn">
+    <h3><span class="th" lang="th">ถ้า Windows ขึ้นว่า “Windows protected your PC”</span><span class="en" lang="en">If Windows says it protected your PC</span></h3>
+    <p><span class="th" lang="th">แอปนี้ยังไม่ได้ลงลายเซ็นดิจิทัล Windows จึงอาจเตือนในครั้งแรก ถ้าโหลดจาก GitHub ของโปรเจกต์นี้ ให้กด <b>More info</b> แล้วกด <b>Run anyway</b></span><span class="en" lang="en">The app isn't code-signed, so Windows may warn you the first time. If you got it from this project's GitHub, click <b>More info</b>, then <b>Run anyway</b>.</span></p>
+    <p><span class="th" lang="th">อยากตรวจไฟล์ก่อน เทียบค่า SHA-256 ได้ที่<a href="https://github.com/ChatchaiNaktae/YTDownloader/releases/latest">หน้ารุ่นล่าสุด</a></span><span class="en" lang="en">To check the file first, compare its SHA-256 with the one on the <a href="https://github.com/ChatchaiNaktae/YTDownloader/releases/latest">release page</a>.</span></p>
+  </div>
+</section>
+</main>
+
+<footer><div class="in">
+  <p><span class="th" lang="th">โปรดดาวน์โหลดเฉพาะเนื้อหาที่คุณมีสิทธิ์ เช่น คลิปของคุณเอง งานสาธารณสมบัติ งาน Creative Commons หรืองานที่เจ้าของอนุญาต และเคารพข้อกำหนดของแต่ละเว็บ</span><span class="en" lang="en">Only download content you have the right to save, such as your own uploads, public-domain or Creative Commons work, or anything the owner allows. Respect each site's terms.</span></p>
+  <p><span class="th" lang="th">สร้างโดย Chai ทำงานด้วย</span><span class="en" lang="en">Made by Chai. Powered by</span> <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> <span class="th" lang="th">และ</span><span class="en" lang="en">and</span> <a href="https://ffmpeg.org/">FFmpeg</a><br><span class="th" lang="th">ภาพตัวอย่าง:</span><span class="en" lang="en">Sample image:</span> Big Buck Bunny, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import sys
 import customtkinter as ctk
 import yt_dlp
 
+from core import weblink
 from core.downloader import JobQueue
 from core.storage import History, Settings, resource_path
 from core.version import APP_VERSION
@@ -92,7 +93,7 @@ class Sidebar(ctk.CTkFrame):
 
 
 class App(ctk.CTk):
-    def __init__(self, engine_info):
+    def __init__(self, engine_info, link=None):
         theme.apply()
         self.settings = Settings()
         ctk.set_appearance_mode(self.settings['theme'])
@@ -148,6 +149,9 @@ class App(ctk.CTk):
 
         if engine_info.get('error'):
             self.after(800, lambda: self.toast('The updated yt-dlp failed to load, using the built-in one', 'error'))
+        if link:
+            self.after(300, lambda: self.open_link(link))
+        self.after(400, self._check_link)
         self.after(1500, lambda: self.pages['settings'].check_update(auto=True))
 
     # ---- เรียก UI จาก thread อื่นอย่างปลอดภัย ----
@@ -221,6 +225,23 @@ class App(ctk.CTk):
         elif job.status == 'error' and job.id not in self._recorded:
             self._recorded.add(job.id)
             self.toast(f'Download failed: {theme.shorten(job.title, 44)}', 'error')
+
+    # ---- ลิงก์จากหน้าเว็บ ----
+    def _check_link(self):
+        link = weblink.take()
+        if link:
+            self.open_link(link)
+        self.after(400, self._check_link)
+
+    def open_link(self, link):
+        """เติมลิงก์ให้แล้วเอาหน้าต่างขึ้นมา ผู้ใช้เป็นคนกดดาวน์โหลดเอง"""
+        self.pages['download'].url_var.set(link)
+        self.show('download')
+        if self.state() == 'iconic':
+            self.deiconify()
+        self.lift()
+        self.focus_force()
+        self.toast('Link received from the website')
 
     # ---- ลิงก์ใน clipboard ----
     def _on_focus(self, event):

@@ -1,0 +1,7 @@
+{
+  "name": "downloader",
+  "private": true,
+  "scripts": {
+    "deploy": "cf deploy public"
+  }
+}
