@@ -39,6 +39,7 @@ The rest of this page is for people who want to run or change the source code.
 - [Where the app keeps its data](#where-the-app-keeps-its-data)
 - [Project structure](#project-structure)
 - [Disclaimer](#disclaimer)
+- [License](#license)
 
 ---
 
@@ -351,6 +352,14 @@ YTDownloader/
 ## Disclaimer
 
 This tool is for downloading content you have the right to download, such as your own uploads, public-domain or Creative Commons videos, or content the owner allows you to save. Respect copyright and each website's terms of service.
+
+## License
+
+The code is released under the [MIT License](LICENSE). Third-party parts keep their own licenses:
+
+- The release files include FFmpeg (GPL v3), QuickJS-ng (MIT), yt-dlp and other Python libraries.
+- The website uses the [Anuphan](https://github.com/cadsondemak/Anuphan) font ([SIL Open Font License 1.1](website/public/assets/fonts/OFL.txt)).
+- The *Big Buck Bunny* images are © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ---
 
