@@ -20,7 +20,13 @@ document.getElementById('send').onsubmit = e => {
   document.getElementById('sent').dataset.state = ok ? 'ok' : 'bad';
   if (!ok) return input.focus();
   input.value = text;
-  location.href = 'ytdownloader:open?url=' + encodeURIComponent(text);
+  // Use a hidden frame, so the tab itself never navigates and the pasted link stays on the page.
+  document.getElementById('launch')?.remove();
+  const frame = document.createElement('iframe');
+  frame.id = 'launch';
+  frame.hidden = true;
+  frame.src = 'ytdownloader:open?url=' + encodeURIComponent(text);
+  document.body.append(frame);
 };
 
 // Demo of the app. Nothing is downloaded.
